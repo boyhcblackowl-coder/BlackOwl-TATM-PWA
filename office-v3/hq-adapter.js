@@ -27,9 +27,10 @@ export async function prepareHQ({manifest,overrides={},onProgress=()=>{}}){
   manager.update(0);scene.updateMatrixWorld(true);
   const positions=chars.map(c=>{const p=c.root.getWorldPosition(new T.Vector3());return {x:p.x,z:p.z};});
   const selection=positions.map(p=>{const ring=new T.Mesh(new T.RingGeometry(.62,.65,48),new T.MeshBasicMaterial({color:0xd7b779,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.025,p.z);ring.visible=false;scene.add(ring);return ring;});
+  const anchors=chars.map((c,i)=>{const bounds=new T.Box3().setFromObject(c.root);return new T.Vector3(positions[i].x,bounds.isEmpty()?1.8:bounds.max.y+.22,positions[i].z);});
   let last=0;
   return {scene,targets:chars.map(c=>c.root),hotspots,selection,positions,
-    labelAnchor(i){const c=chars[i];const bounds=new T.Box3().setFromObject(c.root);if(bounds.isEmpty())return new T.Vector3(positions[i].x,1.8,positions[i].z);return new T.Vector3(positions[i].x,bounds.max.y+.22,positions[i].z);},
+    labelAnchor(i){return anchors[i].clone();},
     tick(t,statusOf){for(let i=0;i<chars.length;i++)manager.play(chars[i].id,statusOf(i)==="Demo working"?"typing":"idle");manager.update(last?Math.min(.05,Math.max(0,(t-last)/1000)):0);last=t;},
     dispose(){manager.dispose();pack.dispose();for(const ring of selection){ring.geometry.dispose();ring.material.dispose();}key.shadow.map?.dispose();}
   };
