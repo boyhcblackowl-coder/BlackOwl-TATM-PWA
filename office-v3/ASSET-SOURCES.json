@@ -1,9 +1,9 @@
 {
   "license": "CC0 1.0 per source pages; furniture AI-assisted, humans generic",
   "sources": {
-    "desk": "https://cdn.3dassets.dev/assets/16964/v1/model.glb",
+    "desk": "https://cdn.3dassets.dev/assets/16968/v1/model.glb",
     "chair": "https://cdn.3dassets.dev/assets/16979/v1/model.glb",
-    "monitor": "https://cdn.3dassets.dev/assets/29958/v1/model.glb",
+    "monitor": "https://cdn.3dassets.dev/assets/17031/v1/model.glb",
     "sofa": "https://cdn.3dassets.dev/assets/16990/v1/model.glb",
     "library": "https://cdn.3dassets.dev/assets/17004/v1/model.glb",
     "meeting": "https://cdn.3dassets.dev/assets/17012/v1/model.glb",
@@ -13,9 +13,10 @@
     "naomi": "https://files.innerscene.com/library/sit-down-and-stand-up-maya-3d-person-animated-2fc646b4/f3a04ccfb680b8c9ba04/sit-down-and-stand-up-maya-3d-person-animated.glb"
   },
   "limitations": [
-    "No files downloaded or optimized in repository",
-    "CDN availability and character alignment require browser validation",
-    "No typing clip"
+    "Binary files not downloaded to repository or optimized; actual browser render unverified",
+    "No typing clip",
+    "Generic human models; alignment requires browser validation"
   ],
-  "layout": "shared 2x2"
+  "layout": "shared 2x2",
+  "loading": "Browser cache of validated public GLB, then optional same-origin asset, then source CDN; local file override supported."
 }
