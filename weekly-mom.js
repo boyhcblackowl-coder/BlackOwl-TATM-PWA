@@ -1,7 +1,7 @@
 (function weeklyMomClient(){
 "use strict";
-const config=window.BO_CONFIG;
-const state={items:[],accessToken:"",expires:0,oauthClient:null,selected:"",term:"",month:"all",busy:false,readAt:""};
+const config=window.BO_CONFIG;const AUTH=window.BO_GOOGLE;
+const state={items:[],get accessToken(){return AUTH.token;},get expires(){return AUTH.expires;},selected:"",term:"",month:"all",busy:false,readAt:""};
 const spreadsheetId=config.plannerSheetId;
 const taskUrl=config.asanaMomUrl;
 const $=(s,root=document)=>root.querySelector(s);
@@ -93,7 +93,7 @@ async function fetchMom(){
  try{
   const range="'Weekly_MoM'!A1:H500";
   const url="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(spreadsheetId)+"/values/"+encodeURIComponent(range);
-  const response=await fetch(url,{headers:{"Authorization":"Bearer "+state.accessToken},cache:"no-store"});
+  const response=await AUTH.fetch(url,{headers:{"Authorization":"Bearer "+state.accessToken},cache:"no-store"});
   if(!response.ok){
    let msg="HTTP "+response.status;
    try{const detail=await response.json();msg=detail.error?.message||msg;}catch(e){}
@@ -111,31 +111,16 @@ async function fetchMom(){
  }catch(e){setStatus("Gagal membaca Weekly MoM: "+(e.message||e));}
  finally{state.busy=false;}
 }
-function connect(){
- if(state.accessToken&&state.expires>Date.now()+30000){fetchMom();return;}
- if(!config.oauthClientId){setStatus("OAuth Client ID belum dikonfigurasi.");return;}
- if(!window.google?.accounts?.oauth2){setStatus("Google Identity Services belum siap. Coba ulangi.");return;}
- if(!state.oauthClient){
-  state.oauthClient=google.accounts.oauth2.initTokenClient({
-   client_id:config.oauthClientId,
-   scope:"https://www.googleapis.com/auth/spreadsheets.readonly",
-   callback:result=>{
-    if(result.error){setStatus("Google OAuth: "+result.error);return;}
-    state.accessToken=result.access_token;
-    state.expires=Date.now()+((Number(result.expires_in)||3600)*1000);
-    fetchMom();
-   }
-  });
- }
- try{state.oauthClient.requestAccessToken({prompt:""});}
- catch(e){setStatus("Tidak dapat membuka Google OAuth: "+(e.message||e));}
+async function connect(){
+ try{await AUTH.connect();await fetchMom();}
+ catch(e){setStatus("Google: "+(e.message||String(e)));}
 }
 function mount(){
  const r=root();if(!r||r.dataset.momMounted)return;
  r.dataset.momMounted="true";
  $("#momSearch",r).addEventListener("input",e=>{state.term=e.target.value;renderList();renderDetail();});
  $("#momMonth",r).addEventListener("change",e=>{state.month=e.target.value;renderList();renderDetail();});
- $("#momConnect",r).addEventListener("click",connect);
+ $("#momConnect",r).addEventListener("click",connect);AUTH.attachDisconnect($("#momConnect",r));
  if(state.accessToken&&state.expires>Date.now()+30000)fetchMom();
  else setStatus("Klik Hubungkan Google untuk menampilkan seluruh notulen Weekly MoM langsung di PWA.");
 }
