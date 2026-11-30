@@ -2,8 +2,8 @@
 "use strict";
 const CFG=window.BO_CONFIG;
 const spreadsheetId=CFG.plannerSheetId;
-const SCOPES="https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email";
-const state={token:"",until:0,client:null,email:"",programs:[],quickNotes:[],media:[],root:null,tab:"programs",view:"list",query:"",status:"all",workstream:"all",notesWorkstream:"General",noteDirty:false,loading:false,saving:false,mediaURLs:[],refreshHandle:null};
+const AUTH=window.BO_GOOGLE;
+const state={get token(){return AUTH.token;},get until(){return AUTH.expires;},email:"",identityToken:"",programs:[],quickNotes:[],media:[],root:null,tab:"programs",view:"list",query:"",status:"all",workstream:"all",notesWorkstream:"General",noteDirty:false,loading:false,saving:false,mediaURLs:[],refreshHandle:null};
 const commonWorkstreams=["General","Recruitment Operational","Recruitment Back Office","Training & Development","Organization Development","Employer Branding","Employee Engagement"];
 const $=(selector,base=document)=>base.querySelector(selector);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -23,7 +23,7 @@ async function api(range,method="GET",values=null,append=false){
  const url=base+(append?":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS":method==="PUT"?"?valueInputOption=RAW":"");
  const options={method,headers:{Authorization:"Bearer "+state.token},cache:"no-store"};
  if(values){options.headers["Content-Type"]="application/json;charset=UTF-8";options.body=JSON.stringify({majorDimension:"ROWS",values});}
- const resp=await fetch(url,options);
+ const resp=await AUTH.fetch(url,options);
  if(!resp.ok){
    let message="Google Sheets HTTP "+resp.status;
    try{const data=await resp.json();message=data.error?.message||message;}catch(e){}
@@ -32,30 +32,16 @@ async function api(range,method="GET",values=null,append=false){
  return resp.json();
 }
 async function readIdentity(){
+ const token=state.token;state.email="";state.identityToken="";
+ if(!token)return;
  try{
-  const r=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+state.token}});
-  if(r.ok){const x=await r.json();state.email=String(x.email||"").toLowerCase();}
- }catch(e){state.email="";}
+  const r=await AUTH.fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+  if(r.ok){const x=await r.json();if(state.token===token){state.email=String(x.email||"").toLowerCase();state.identityToken=token;}}
+ }catch(e){}
 }
-function connect(){
- if(tokenValid()){refresh();return;}
- if(!CFG.oauthClientId){readStatus("OAuth Client ID belum dikonfigurasi di GitHub.");return;}
- if(!window.google?.accounts?.oauth2){readStatus("Layanan Google sedang dimuat. Klik Hubungkan Google kembali.");return;}
- try{
-   if(!state.client){
-     state.client=google.accounts.oauth2.initTokenClient({
-       client_id:CFG.oauthClientId,scope:SCOPES,callback:async result=>{
-         if(result.error){readStatus("Google OAuth: "+result.error);return;}
-         state.token=result.access_token;
-         state.until=Date.now()+(Number(result.expires_in)||3600)*1000;
-         state.email="";
-         await readIdentity();
-         await refresh();
-       }
-     });
-   }
-   state.client.requestAccessToken({prompt:"consent"});
- }catch(e){readStatus("Autentikasi gagal: "+(e.message||e));}
+async function connect(){
+ try{await AUTH.connect();await refresh();}
+ catch(e){readStatus("Google: "+(e.message||String(e)));}
 }
 function toProgram(row,i){
  const get=j=>String(row[j]??"");
@@ -75,6 +61,7 @@ async function refresh(){
  if(state.loading||state.saving)return;
  state.loading=true;readStatus("Membaca Programs, Quick Notes, dan dokumentasi dari Google Sheets...");
  try{
+   if(state.identityToken!==state.token||!state.email)await readIdentity();
    const [p,n,m]=await Promise.all([
      api("'Programs'!A1:T1000"),api("'Quick_Notes'!A1:E1000"),api("'Program_Media'!A1:N1000")
    ]);
@@ -217,7 +204,7 @@ function showModal(id){
 async function fetchPhoto(fileId,img){
  if(!fileId||!tokenValid())return;
  try{
-   const response=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+"?alt=media",{headers:{Authorization:"Bearer "+state.token}});
+   const response=await AUTH.fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+"?alt=media",{headers:{Authorization:"Bearer "+state.token}});
    if(!response.ok)return;
    const blob=await response.blob();if(!blob.type.startsWith("image/")||blob.size>15000000)return;
    if(!img.isConnected)return;
@@ -247,14 +234,14 @@ function renderMedia(p){
  }
 }
 async function logChange(action,id,title,detail){
- if(!tokenValid()||!state.email)return false;
+ if(!tokenValid()||(!state.email||state.identityToken!==state.token))return false;
  try{await api("'Change_Log'!A1:F1000","POST",[[now(),state.email,action,id,title,detail]],true);return true;}
  catch(e){return false;}
 }
 async function saveProgram(e){
  e.preventDefault();if(state.saving)return;
  if(!tokenValid())return readStatus("Hubungkan Google sebelum menyimpan.");
- if(!state.email)return readStatus("Email akun belum terbaca. Hubungkan ulang Google dan izinkan profil email.");
+ if((!state.email||state.identityToken!==state.token))return readStatus("Email akun belum terbaca. Hubungkan ulang Google dan izinkan profil email.");
  const r=state.root;if(!r)return;
  const form=$("#plannerForm",r);
  const values=fieldsFrom(form),id=$("#plannerFormId",r).value;
@@ -288,7 +275,7 @@ async function saveProgram(e){
 async function saveNote(){
  const r=state.root;if(!r||state.saving)return;
  if(!tokenValid())return readStatus("Hubungkan Google sebelum menyimpan notepad.");
- if(!state.email)return readStatus("Email akun belum terbaca. Hubungkan ulang Google dan izinkan profil email.");
+ if((!state.email||state.identityToken!==state.token))return readStatus("Email akun belum terbaca. Hubungkan ulang Google dan izinkan profil email.");
  const content=$("#plannerQuickNote",r).value,workstream=state.notesWorkstream,existing=noteFor(workstream);
  state.saving=true;
  try{
@@ -341,7 +328,7 @@ function setup(){
 function mount(){
  const r=$("#plannerNative");if(!r||r.dataset.plannerMounted)return;
  r.dataset.plannerMounted="true";state.root=r;
- setup();renderSummary();renderMain();
+ setup();AUTH.attachDisconnect($("#plannerConnect",r));renderSummary();renderMain();
  if(tokenValid())refresh();
  else readStatus("Klik Hubungkan Google untuk menampilkan program dan notes secara live.");
  if(!state.refreshHandle)state.refreshHandle=setInterval(()=>{
