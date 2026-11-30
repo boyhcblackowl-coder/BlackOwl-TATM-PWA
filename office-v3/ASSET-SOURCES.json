@@ -1,0 +1,21 @@
+{
+  "license": "CC0 1.0 per source pages; furniture AI-assisted, humans generic",
+  "sources": {
+    "desk": "https://cdn.3dassets.dev/assets/16964/v1/model.glb",
+    "chair": "https://cdn.3dassets.dev/assets/16979/v1/model.glb",
+    "monitor": "https://cdn.3dassets.dev/assets/29958/v1/model.glb",
+    "sofa": "https://cdn.3dassets.dev/assets/16990/v1/model.glb",
+    "library": "https://cdn.3dassets.dev/assets/17004/v1/model.glb",
+    "meeting": "https://cdn.3dassets.dev/assets/17012/v1/model.glb",
+    "naboya": "https://files.innerscene.com/library/sit-down-and-stand-up-jordan-3d-person-animated-c679779d/3e14e3844fa9a3a668e7/sit-down-and-stand-up-jordan-3d-person-animated.glb",
+    "yoga": "https://files.innerscene.com/library/sit-down-and-stand-up-sam-3d-person-animated-66ca6c29/592700e6fd79be77a0af/sit-down-and-stand-up-sam-3d-person-animated.glb",
+    "livia": "https://files.innerscene.com/library/sit-down-and-stand-up-harper-3d-person-animated-a5e90c16/ac6867a40b6a5b1dfeb7/sit-down-and-stand-up-harper-3d-person-animated.glb",
+    "naomi": "https://files.innerscene.com/library/sit-down-and-stand-up-maya-3d-person-animated-2fc646b4/f3a04ccfb680b8c9ba04/sit-down-and-stand-up-maya-3d-person-animated.glb"
+  },
+  "limitations": [
+    "No files downloaded or optimized in repository",
+    "CDN availability and character alignment require browser validation",
+    "No typing clip"
+  ],
+  "layout": "shared 2x2"
+}
