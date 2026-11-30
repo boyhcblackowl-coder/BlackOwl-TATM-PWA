@@ -5,3 +5,32 @@ body.vo-office-active .main-layout{background:#171c26;color:#eef0f5}body.vo-offi
 .vo-root .vo-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.vo-section-heading h3{font-size:16px;color:#e8c17e;margin:0;font-weight:700}.vo-section-heading small{color:#aeb7c7;font-size:11px}.vo-root .vo-team{gap:12px}.vo-root .vo-member{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;text-align:center;border-radius:14px;transition:background .15s,border-color .15s,transform .15s}.vo-root .vo-member:hover{transform:translateY(-2px)}.vo-cardportrait{display:block;width:100%;height:clamp(92px,11vw,165px);object-fit:contain;background:#191d27;border-radius:10px}.vo-cardinfo b{font-size:15px}.vo-cardinfo small{font-size:11px}.vo-cardinfo em,.vo-bubble{font-style:normal;font-size:10px;color:#b8c4d6;display:block;margin-top:4px}.vo-working .vo-bubble,.vo-working .vo-teamstatus{color:#e8c17e}.vo-root .vo-working{border-color:#d4aa62}.vo-root .vo-primary{background:#e3bd79;color:#242016;border-color:#e3bd79;font-weight:700}.vo-root .vo-primary:disabled{opacity:.5}.vo-workbench{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vo-command,.vo-log{background:var(--vo-card);border:1px solid var(--vo-line);border-radius:12px;padding:16px;min-width:0}.vo-command p{font-size:13px;color:#d8dce4}.vo-command label,.vo-command small{display:block;font-size:11px;color:#b9c4d4;line-height:1.5}.vo-command textarea{width:100%;display:block;box-sizing:border-box;margin:7px 0 10px;padding:10px;color:#f1f2f5;background:#181d27;border:1px solid #4a5362;border-radius:8px;font:inherit;resize:vertical}.vo-command-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}.vo-history{max-height:300px;overflow:auto;margin-top:10px;display:grid;gap:8px}.vo-event{padding:10px;background:#191e29;border-radius:8px;font-size:12px;overflow-wrap:anywhere}.vo-event>div{display:flex;justify-content:space-between;gap:8px}.vo-event>div span{color:#e8c17e}.vo-event p{margin:8px 0}.vo-event progress{width:100%;height:7px;accent-color:#d9b16c}.vo-event small{font-size:10px;color:#aab4c5}.vo-profile .vo-avatar{height:88px;width:88px;flex-basis:88px}.vo-pin .vo-bubble{font-size:9px}.vo-stage{height:clamp(360px,40vw,620px)}@media(max-width:700px){.vo-workbench{grid-template-columns:1fr}.vo-cardportrait{height:120px}.vo-root .vo-team{gap:8px}.vo-pin .vo-bubble{font-size:8px}.vo-stage{height:330px}}@media(prefers-reduced-motion:reduce){.vo-root .vo-member{transition:none}.vo-root .vo-member:hover{transform:none}}
 
 .vo-presentation{display:grid;gap:7px;background:linear-gradient(145deg,#262a31,#1a202a);border:1px solid #8d754e;border-radius:10px;padding:12px;margin:14px 0}.vo-presentation>small{font-size:10px;letter-spacing:.08em;color:#e8c17e}.vo-presentation strong{font-size:15px;color:#f0e7d7;line-height:1.3}.vo-presentation p{font-size:12px;margin:0}.vo-presentation>span{font-size:10px;color:#b9c4d4}.vo-presentation a,.vo-presentation-dialog a{color:#e8c17e;text-decoration:underline;font-size:12px}.vo-presentation-dialog{width:min(96vw,1280px);max-width:96vw;height:min(92dvh,900px);max-height:92dvh;padding:0;border:1px solid #7a694f;border-radius:14px;background:#171c26;color:#f2f2f6;overflow:hidden}.vo-presentation-dialog[open]{display:flex;flex-direction:column}.vo-presentation-dialog::backdrop{background:#080b11cc}.vo-presentation-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#252c38;flex-wrap:wrap}.vo-presentation-head strong,.vo-presentation-head small{display:block}.vo-presentation-head small{color:#b6c2d3;font-size:11px;margin-top:5px}.vo-presentation-tools{display:flex;align-items:center;gap:14px}.vo-presentation-note{font-size:11px;color:#bac5d5;padding:8px 16px;margin:0}.vo-presentation-dialog iframe{flex:1;min-height:0;width:100%;border:0;background:#11151c}.vo-presentation-dialog button{padding:7px 12px}
+
+/* Living Workspace 2.0 — editorial office */
+body.vo-office-active .main-layout,body.vo-office-active .desktop-footer{background:#201e1a}
+body.vo-office-active .topbar{background:#25211b;border-color:#514637}
+.vo-root{--vo-card:#2c2821;--vo-line:#524738;--vo-gold:#d6b47b;color:#f0e8da}
+.vo-heading h2{font-family:Georgia,serif;font-weight:500;color:#f3e7d0}
+.vo-room,.vo-panel,.vo-metrics>div,.vo-command,.vo-log,.vo-shortcuts,.vo-root .vo-member{border-radius:5px}
+.vo-root .vo-member,.vo-roomhead{background:#302b23}
+.vo-stage,.vo-cardportrait{background:#201e1a}
+.vo-root button{background:#393125;border-color:#63533b;border-radius:4px}
+.vo-root .vo-primary{background:#d6b47b;color:#211a11}
+.vo-live-work{padding:17px;background:var(--vo-card);border:1px solid var(--vo-line);border-radius:5px}
+.vo-live-actions,.vo-object-guide{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.vo-object-guide{padding:12px;border-top:1px solid var(--vo-line);font-size:11px}
+.vo-object-guide>small{letter-spacing:.12em;color:var(--vo-gold);font-size:10px;margin-right:5px}
+.vo-live-actions button,.vo-object-guide button{font-size:11px}
+.vo-live-message,.vo-live-work>small{color:#c7baa5;font-size:12px;line-height:1.5}
+.vo-live-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.vo-live-person{background:#231f19;border:1px solid #574936;padding:10px;min-width:0;border-radius:4px}
+.vo-live-person>button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;width:100%;font-size:12px;text-align:left}
+.vo-live-person>button span,.vo-live-owner{color:#d6b47b!important;font-size:10px}
+.vo-live-task{padding:10px 2px;border-bottom:1px solid #4d4233;overflow-wrap:anywhere;display:grid;gap:5px;font-size:12px}
+.vo-live-task span,.vo-live-task small,.vo-live-person>small{font-size:11px;color:#c7baa5}
+.vo-live-task progress{width:100%;height:6px;accent-color:#d6b47b}
+.vo-root .vo-pin{background:#2b251de8}
+.vo-root .vo-pin:after{background:#2b251d}
+.vo-root .vo-stage canvas{touch-action:none}
+@media(max-width:850px){.vo-live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.vo-live-grid{grid-template-columns:1fr}}
