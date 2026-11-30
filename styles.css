@@ -436,3 +436,74 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .planner-modal-footer{justify-content:stretch}
  .planner-modal-footer .planner-btn{flex:1}
 }
+
+
+/* Editorial Workspace — presentation-only overlay. Existing layout, IDs and logic unchanged. */
+:root {
+ --black:#191815; --black2:#28251f; --gold:#c5a268; --gold2:#94713c;
+ --cream:#eee7da; --white:#f9f4e9; --text:#28241e; --muted:#6e6456;
+ --line:#d5c9b4; --shadow:0 3px 12px #2a211410; --radius:5px;
+ --editorial-serif:Georgia,"Times New Roman",serif;
+}
+html,body{background:var(--cream);color:var(--text)}
+.sidebar{background:#191815;border-right:1px solid #6b5737}
+.side-brand{border-bottom:1px solid #4b4234;margin-bottom:18px;padding-bottom:20px}
+.side-brand strong{font-family:var(--editorial-serif);font-size:17px;font-weight:500;letter-spacing:.08em}
+.side-brand span{letter-spacing:.12em;color:#c8ac7a}
+.side-label{color:#baaa91}
+.nav-link{border-radius:3px;border-left:2px solid transparent;font-weight:600}
+.nav-link:hover,.nav-link.active{background:#342d22;border-color:transparent;border-left-color:#c5a268}
+.nav-link.active{color:#f0d9ae}
+.topbar{background:#f4eddf;backdrop-filter:none;border-bottom:1px solid #cbbda3}
+.breadcrumb{color:#6e5a3a;font-weight:600}
+.live-indicator,.tag,.project-type{border-radius:3px}
+.header-avatar{background:#26221c;color:#e7ca91}
+.page-title,.hero h1,.block-title h2,.launch-card h2,.live-top h2,.bo-view-head h2,.bo-overview-head h2,.mom-topbar h2,.planner-hero h2,.mom-document-head h2{
+ font-family:var(--editorial-serif);font-weight:500;letter-spacing:-.035em;
+}
+.page-title{font-size:clamp(29px,3.3vw,43px)}
+.section-cap,.planner-eyebrow,.mom-eyebrow{letter-spacing:.18em}
+.page-heading{border-bottom:1px solid #c5b69b;padding-bottom:18px}
+.hero{background:#211e19;border:1px solid #655439;border-radius:5px;box-shadow:none;border-top:3px solid #b69661}
+.hero h1{font-size:clamp(31px,4vw,49px);color:#f2e9d7}
+.hero p{color:#d3c7b2}
+.block-title{border-bottom:1px solid #cbbda3;padding-bottom:10px}
+.block-title h2{font-size:26px}
+.project-card,.module-card,.launch-card,.embed-card,.live-overview{border-radius:5px;background:#f9f4e9;box-shadow:none}
+.project-card,.module-card{border-top:2px solid #b89a65}
+.project-card h3,.module-card h3{font-family:var(--editorial-serif);font-size:19px;font-weight:600}
+.project-card p,.module-card p{color:#675d4f}
+.project-icon,.mod-icon,.launch-icon{background:#e8dcc4;border-radius:4px}
+.button,.copy-btn,.install-button,.search-wrap,#categoryFilter,.info-band{border-radius:4px}
+.button.primary,.install-button{background:#c5a268;color:#241c11;border-color:#a98b55}
+.button.primary:hover{background:#d4b47d}
+.search-wrap,#categoryFilter{background:#f9f4e9}
+.info-band{background:#f4e7cd}
+.bo-view,.bo-overview,.mom-native,.planner-native{background:#1b1915;border-color:#514634;border-radius:5px;box-shadow:none}
+.bo-view-head,.bo-overview-head,.mom-topbar,.planner-hero{background:#242019;border-color:#554a38}
+.bo-view-head h2,.bo-overview-head h2,.mom-topbar h2,.planner-hero h2{color:#f4e8d3;font-size:clamp(25px,3vw,35px)}
+.bo-view-head p,.bo-overview-head p,.mom-topbar p,.planner-hero p{color:#cbbfa9}
+.bo-kpi-card,.bo-live-toolbar,.planner-stat,.planner-program-card,.planner-board-column,.mom-list-item{background:#302b23;border-color:#5a4b37;border-radius:4px;box-shadow:none}
+.bo-kpi-card strong,.planner-stat strong{font-family:var(--editorial-serif);font-weight:500;font-variant-numeric:lining-nums tabular-nums;color:#f4e8d3}
+.bo-kpi-card span,.bo-kpi-card small{color:#cbbfa9}
+.bo-kpi-card:before{background:#c5a268}
+.bo-view .live-tab,.bo-overview .live-tab,.planner-tabs button,.planner-switch button{border-radius:3px}
+.bo-view .live-tab.active,.bo-overview .live-tab.active,.planner-tabs button.active,.planner-switch button.active{background:#c5a268;color:#211a10;border-color:#c5a268}
+.bo-live-filters button,.planner-btn,.planner-pill,.planner-priority,.planner-card-footer button{border-radius:4px}
+.mom-list-item.active{border-color:#c5a268;background:#423626}
+.planner-modal-panel,.chat-panel{border-radius:5px;border-color:#75603d}
+.chat-panel,.chat-panel-head,.chat-panel-footer{background:#242019}
+.splash{background:#191815}
+.splash strong{font-family:var(--editorial-serif);font-weight:500;letter-spacing:.12em;color:#f4e8d3}
+.desktop-footer{color:#766a56}
+@media(max-width:850px){
+ .topbar{background:#191815;color:#f4e8d3;border-color:#5a4b37}
+ .mobile-title strong{font-family:var(--editorial-serif);font-weight:500;font-size:14px}
+ .mobile-only{background:#302b23;border-color:#655439;color:#e7ca91;border-radius:4px}
+ .hero{border-radius:4px}
+ .page-heading{padding-bottom:12px}
+ .bottom-nav{background:#191815;border-color:#5a4b37;color:#e7d9bf}
+ .bottom-nav button,.bottom-nav .nav-link{color:#cbbfa9}
+ .bottom-nav button.active,.bottom-nav .nav-link.active{color:#efcf92;background:#342d22}
+ .project-card,.module-card{padding:18px}
+}
