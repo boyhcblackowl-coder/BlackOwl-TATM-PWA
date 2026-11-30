@@ -1,13 +1,13 @@
 (function liveDashboardModule(){
 "use strict";
 const C=window.BO_CONFIG;
-const GSI_SCOPE="https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.readonly";
+const AUTH=window.BO_GOOGLE;
 const SHEET_RANGES={
  mart:["'00_CONFIG'!A1:C10","'02_FACT_HIRING'!A1:T2000","'03_EMPLOYER_BRANDING'!A1:P500","'04_PEOPLE_CULTURE'!A1:R300","'06_EXECUTIVE_SUMMARY'!A1:T50"],
  planner:["'Programs'!A1:T1000","'Program_Media'!A1:N1000"]
 };
 const labels=["Total MP Request","Fulfilled Request","Hiring GAP","Fulfillment Rate","Published Content","Total Reach","Total Engagement","Applications In","Activities Completed","Participation Rate","Activity Budget","Actual Cost"];
-const state={token:"",expires:0,tokenClient:null,root:null,loaded:null,start:"",end:"",requested:false,slideIndex:0,slides:[],slideTimer:0,refreshTimer:0,blobs:[]};
+const state={get token(){return AUTH.token;},get expires(){return AUTH.expires;},root:null,loaded:null,start:"",end:"",requested:false,slideIndex:0,slides:[],slideTimer:0,refreshTimer:0,blobs:[]};
 const $=(s,root=document)=>root.querySelector(s);
 const rowValue=(row,i)=>row&&row[i]!==undefined?row[i]:"";
 function getDate(s){
@@ -115,7 +115,7 @@ async function loadPhotos(){
  for(const p of photos){
    if(!root.isConnected||!state.token)break;
    try{
-     const res=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(p.fileId)+"?alt=media",{headers:{Authorization:"Bearer "+state.token}});
+     const res=await AUTH.fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(p.fileId)+"?alt=media",{headers:{Authorization:"Bearer "+state.token}});
      if(!res.ok)continue;
      const blob=await res.blob();
      if(!blob.type.startsWith("image/"))continue;
@@ -145,7 +145,7 @@ async function sheets(id,ranges){
  const qs=new URLSearchParams({valueRenderOption:"FORMATTED_VALUE"});
  for(const r of ranges)qs.append("ranges",r);
  const url=`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values:batchGet?${qs.toString()}`;
- const res=await fetch(url,{headers:{Authorization:"Bearer "+state.token},cache:"no-store"});
+ const res=await AUTH.fetch(url,{headers:{Authorization:"Bearer "+state.token},cache:"no-store"});
  if(!res.ok){
    let msg="Google API "+res.status;
    try{const d=await res.json();msg=d.error&&d.error.message||msg;}catch(e){}
@@ -229,24 +229,9 @@ function applyPeriod(){
    settingStatus("Filter "+start+" — "+end+" • data Google Sheets terbaru di sesi ini",true);
  }else if(state.token)load();
 }
-function connect(){
- if(state.token&&state.expires>Date.now()+45000){load();return;}
- if(!C.oauthClientId){settingStatus("OAuth Client ID belum dikonfigurasi. Buka panduan LIVE_DASHBOARD_SETUP.md.");return;}
- if(!(window.google&&google.accounts&&google.accounts.oauth2)){
-   settingStatus("Google Identity Services masih dimuat. Coba lagi.");return;
- }
- try{
-   if(!state.tokenClient){
-     state.tokenClient=google.accounts.oauth2.initTokenClient({
-       client_id:C.oauthClientId,scope:GSI_SCOPE,callback:function(response){
-         if(response.error){settingStatus("Google OAuth: "+response.error);return;}
-         state.token=response.access_token;state.expires=Date.now()+((Number(response.expires_in)||3600)*1000);
-         load();
-       }
-     });
-   }
-   state.tokenClient.requestAccessToken({prompt:"consent"});
- }catch(err){settingStatus("Gagal membuka Google OAuth: "+(err.message||String(err)));}
+async function connect(){
+ try{await AUTH.connect();await load();}
+ catch(e){settingStatus("Google: "+(e.message||String(e)));}
 }
 function mount(){
  const root=document.getElementById("boNativeContent");
@@ -263,7 +248,7 @@ function mount(){
  const start=$("#boStartDate",root),end=$("#boEndDate",root);
  start.value=state.start||"2026-01-01";
  end.value=state.end||new Date().toISOString().slice(0,10);
- $("#boLiveConnect",root).addEventListener("click",connect);
+ $("#boLiveConnect",root).addEventListener("click",connect);AUTH.attachDisconnect($("#boLiveConnect",root));
  $("#boLiveApply",root).addEventListener("click",applyPeriod);
  const status=$("#boLiveStatus",root);
  if(!C.oauthClientId){
