@@ -54,16 +54,47 @@ async function getGLB(id,file){
  throw lastError||Error("No asset available");
 }
 function placementIds(id){if(["desk","monitor"].includes(id))return people.map(p=>id+"-"+p.id);if(id==="chair")return [...people.map(p=>"chair-"+p.id),...Array.from({length:4},(_,i)=>"meeting-chair-"+i)];if(people.some(p=>p.id===id))return ["human-"+id];return [id];}
+// Choose the lowest sustained pelvis/head height from the source sit/stand animation.
+// Each model is sampled independently; the result is a static candidate, not a new animation.
+function findSeatPose(root,mixer,clip,action){
+ const bones=[];root.traverse(o=>{if(o.isBone)bones.push(o);});
+ const norm=n=>n.toLowerCase().replace(/[^a-z0-9]/g,"");
+ const find=patterns=>bones.find(b=>patterns.some(p=>p.test(norm(b.name))));
+ const pelvis=find([/hips$/, /pelvis$/, /^hip$/, /^rootpelvis$/]);
+ const head=find([/head$/, /^head01$/]);
+ const neck=find([/neck$/, /^neck01$/]);
+ const point=pelvis||head||neck;
+ const end=Math.max(0,clip.duration-.002);
+ if(!point||end<=0){const time=Math.min(3,end);mixer.setTime(time);return {time,method:"manual pose required"};}
+ const samples=[],v=new T.Vector3(),n=Math.min(120,Math.max(24,Math.ceil(clip.duration*12)));
+ for(let i=0;i<=n;i++){const time=end*i/n;mixer.setTime(time);root.updateMatrixWorld(true);point.getWorldPosition(v);if(Number.isFinite(v.y))samples.push({time,y:v.y});}
+ if(samples.length<5){const time=Math.min(3,end);mixer.setTime(time);return {time,method:"manual pose required"};}
+ const low=Math.min(...samples.map(p=>p.y)),high=Math.max(...samples.map(p=>p.y));
+ if(high-low<.035){const time=Math.min(3,end);mixer.setTime(time);return {time,method:"manual pose required"};}
+ // Prefer a sustained low pose over a single transition frame.
+ const limit=low+(high-low)*.13;let best=[],run=[];
+ for(const sample of samples){if(sample.y<=limit){run.push(sample);if(run.length>best.length)best=run.slice();}else run=[];}
+ const time=best.length?best[Math.floor(best.length/2)].time:samples.reduce((a,b)=>a.y<b.y?a:b).time;
+ mixer.setTime(time);root.updateMatrixWorld(true);return {time,method:"low pose candidate"};
+}
+function syncPoseControl(){
+ const h=humans.get(people[selected].id);const input=$("pose");input.disabled=!h;$("resetpose").disabled=!h;$("seatdown").disabled=!h;$("seatup").disabled=!h;$("seatfront").disabled=!h;$("seatback").disabled=!h;
+ if(h){input.max=Math.max(0,h.clip.duration-.002);input.value=Math.min(h.mixer.time,Number(input.max));$("posereadout").textContent=Number(input.value).toFixed(2)+" s / "+h.clip.duration.toFixed(2)+" s · "+h.method;}
+ else $("posereadout").textContent="Load model first";
+}
 async function loadOne(id,file){if(objects.has(id)&&!file){reportStatus(id,"already loaded");return true;}reportStatus(id,"loading");let gltf;try{const loaded=await getGLB(id,file);gltf=loaded.gltf;if(dead){disposeRoot(gltf.scene);return false;}const human=people.some(p=>p.id===id);const root=gltf.scene;if(!human){const bounds=new T.Box3().setFromObject(root);const center=bounds.getCenter(new T.Vector3());if(Number.isFinite(center.x)&&Number.isFinite(bounds.min.y)){root.position.x-=center.x;root.position.y-=bounds.min.y;root.position.z-=center.z;}}root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const locations=placementIds(id),roots=locations.map((_,i)=>i===0?root:root.clone(true));remove(id);roots.forEach((o,i)=>slots.get(locations[i]).add(o));objects.set(id,{source:root,roots});
- if(human){const clip=gltf.animations[0];if(clip){const mixer=new T.AnimationMixer(root),action=mixer.clipAction(clip);action.play();mixer.setTime(Math.min(3,clip.duration));humans.set(id,{mixer,clip,action});}reportStatus(id,loaded.origin+(clip?" • pose preview":" • no animation"));}else reportStatus(id,loaded.origin+" • loaded");return true;
+ if(human){const clip=gltf.animations[0];if(clip){const mixer=new T.AnimationMixer(root),action=mixer.clipAction(clip);action.play();const seat=findSeatPose(root,mixer,clip,action);humans.set(id,{mixer,clip,action,seatTime:seat.time,method:seat.method});}if(people[selected].id===id)syncPoseControl();const pose=humans.get(id);reportStatus(id,loaded.origin+(pose?" • "+pose.method+" "+pose.seatTime.toFixed(2)+"s":" • no animation"));}else reportStatus(id,loaded.origin+" • loaded");return true;
  }catch(e){reportStatus(id,"FAILED: "+(e.message||"network error")+" — use local GLB");return false;}}
 async function batch(ids){if(busy||dead||!renderer)return;busy=true;$("furniture").disabled=$("humans").disabled=true;let n=0;try{for(const id of ids){if(dead)break;if(await loadOne(id,$("file-"+id).files[0]))n++;}status.textContent=n+"/"+ids.length+" requested assets loaded. "+(n===ids.length?"Review actual layout, scale and poses.":"Some assets unavailable; select local GLB fallback.")}finally{busy=false;$("furniture").disabled=$("humans").disabled=false;}}
-function select(i){selected=i;playing=false;$("play").textContent="Play sit / stand";$("label").textContent=people[i].name;$("role").textContent=people[i].role;[...$("agents").children].forEach((b,j)=>b.classList.toggle("active",i===j));}
+function select(i){selected=i;playing=false;$("play").textContent="Play sit / stand";$("label").textContent=people[i].name;$("role").textContent=people[i].role;[...$("agents").children].forEach((b,j)=>b.classList.toggle("active",i===j));syncPoseControl();}
 people.forEach((p,i)=>{const b=document.createElement("button");b.textContent=p.name;b.onclick=()=>select(i);$("agents").append(b);});select(0);
 for(const id of Object.keys(URLS)){const l=document.createElement("label");l.textContent=id;const link=document.createElement("a");link.href=URLS[id];link.textContent="Download source";link.target="_blank";link.rel="noopener noreferrer";const input=document.createElement("input");input.type="file";input.accept=".glb";input.id="file-"+id;l.append(link,input);$("assets").append(l);}
 $("furniture").onclick=()=>batch(["desk","chair","monitor","meeting","sofa","library"]);$("humans").onclick=()=>batch(people.map(p=>p.id));
-$("pose").oninput=e=>{playing=false;$("play").textContent="Play sit / stand";const h=humans.get(people[selected].id);if(h)h.mixer.setTime(Math.min(Number(e.target.value),Math.max(0,h.clip.duration-.001)));};
+$("pose").oninput=e=>{playing=false;$("play").textContent="Play sit / stand";const h=humans.get(people[selected].id);if(h){h.mixer.setTime(Math.min(Number(e.target.value),Math.max(0,h.clip.duration-.002)));syncPoseControl();}};
+$("resetpose").onclick=()=>{const h=humans.get(people[selected].id);if(!h)return;playing=false;$("play").textContent="Play sit / stand";h.mixer.setTime(h.seatTime);const p=people[selected],g=slots.get("human-"+p.id);g.position.set(p.x,0,p.z-.78);g.rotation.y=0;syncPoseControl();};
+function nudge(axis,amount){const p=people[selected],g=slots.get("human-"+p.id);if(!humans.has(p.id))return;const base=axis==="y"?0:p.z-.78;g.position[axis]=Math.max(base-.4,Math.min(base+.4,g.position[axis]+amount));}
+$("seatdown").onclick=()=>nudge("y",-.035);$("seatup").onclick=()=>nudge("y",.035);$("seatfront").onclick=()=>nudge("z",.035);$("seatback").onclick=()=>nudge("z",-.035);
 $("flip").onclick=()=>{slots.get("human-"+people[selected].id).rotation.y+=Math.PI;};
 $("play").onclick=()=>{if(!humans.get(people[selected].id)){status.textContent="Load human model first.";return;}playing=!playing;$("play").textContent=playing?"Pause clip":"Play sit / stand";};
 $("left").onclick=()=>{angle-=.25;view();};$("right").onclick=()=>{angle+=.25;view();};$("minus").onclick=()=>{zoom=Math.max(.6,zoom-.15);view();};$("plus").onclick=()=>{zoom=Math.min(2.6,zoom+.15);view();};$("reset").onclick=()=>{focus.set(0,0,0);angle=.24;zoom=1;view();};$("focus").onclick=()=>{const p=people[selected];focus.set(p.x,0,p.z-.45);zoom=2.3;view();};
