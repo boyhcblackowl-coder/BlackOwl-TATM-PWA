@@ -54,3 +54,13 @@ Open `office-v3/shared-room.html` after serving the repository. It builds a sing
 
 ### V3.1 asset reliability
 Furniture loads automatically; human models remain opt-in because of their size. Successfully parsed public models are cached on-device using a separate Cache Storage key. Locally chosen files are not persisted. Hosted files under assets/<id>.glb are supported; if absent, the source CDN is tried. Updated desk and monitor URLs are from the provider's individual asset pages. Asset sources are public CC0 candidates, not yet production-approved; the browser must still verify pose, scale, materials, actual availability and performance. The existing Office HQ remains default. No new live activity connection was introduced.
+
+
+## Office HQ integration — custom GLB team
+- Existing Office HQ stays the default. Open the "Custom 3D Team · GLB integration" section below the room controls.
+- Supply a shared room GLB and four self-contained, uncompressed GLBs with humanoid rigs, embedded `SeatedIdle` and `Typing` clips. These are not bundled yet. Maximum local GLB size is 12 MB each; recommended 1–4 MB per avatar. Files selected locally are not uploaded and are only used for the current mounted session.
+- The default manifest contains empty asset paths and shared 2x2 seat transforms. The optional JSON override allows transforms and clip names to be calibrated for the actual model geometry. Hosted assets require approved license, asset files and non-null manifest paths.
+- Required mesh-bearing node names: BO_PRESENTATION, BO_MEETING, BO_LIBRARY, BO_MONITOR_NABOYA, BO_MONITOR_YOGA, BO_MONITOR_LIVIA, BO_MONITOR_NAOMI. BO_LOUNGE is optional. Named hotspots retain the existing Planner, Weekly MoM, Project Hub and restricted presentation dialog.
+- Load is atomic; the previous model remains on error. Restore existing office returns to the legacy scene. The existing profile cards, Google broker, Planner, demo task and camera controls stay mounted. Typing follows demo working state only, not actual staff activity.
+- Stylized likeness target: Naboya black suit, white shirt, glasses; Yoga white shirt and dark trousers; Livia brown long hair and blazer; Naomi neat tied hair and cream blouse. No exact likeness, new mesh, new texture or animation asset is included in this patch.
+- Real browser QA and visual approval are still mandatory before making a custom scene the default. Syntax and mocked adapter contract tests are not visual verification.

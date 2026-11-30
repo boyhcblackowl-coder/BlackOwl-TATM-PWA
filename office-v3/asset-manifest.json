@@ -16,9 +16,9 @@
       "name": "Naboya",
       "file": null,
       "position": [
-        -2.55,
-        0.05,
-        -2.1
+        -2.25,
+        0,
+        -2.26
       ],
       "rotationY": 0,
       "scale": 1
@@ -28,9 +28,9 @@
       "name": "Yoga",
       "file": null,
       "position": [
-        2.55,
-        0.05,
-        -2.1
+        0.25,
+        0,
+        -2.26
       ],
       "rotationY": 0,
       "scale": 1
@@ -40,9 +40,9 @@
       "name": "Livia",
       "file": null,
       "position": [
-        -2.55,
-        0.05,
-        1.37
+        -2.25,
+        0,
+        0.25
       ],
       "rotationY": 0,
       "scale": 1
@@ -52,9 +52,9 @@
       "name": "Naomi",
       "file": null,
       "position": [
-        2.55,
-        0.05,
-        1.37
+        0.25,
+        0,
+        0.25
       ],
       "rotationY": 0,
       "scale": 1
@@ -68,10 +68,11 @@
   "hotspots": {
     "BO_PRESENTATION": "presentation",
     "BO_LIBRARY": "projecthub",
-    "BO_LOUNGE": "weeklymom",
+    "BO_LOUNGE": "projecthub",
     "BO_MONITOR_NABOYA": "planner",
     "BO_MONITOR_YOGA": "planner",
     "BO_MONITOR_LIVIA": "planner",
-    "BO_MONITOR_NAOMI": "planner"
+    "BO_MONITOR_NAOMI": "planner",
+    "BO_MEETING": "weeklymom"
   }
 }
