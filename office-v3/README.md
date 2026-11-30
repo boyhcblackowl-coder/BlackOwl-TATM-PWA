@@ -48,3 +48,6 @@ Phase C: stage actual browser QA, update service-worker cache with versioned ass
 - Google, Planner, Weekly MoM, presentation and chat regression tests pass.
 - No private data or credentials in public assets; licenses approved.
 - Performance measured, production fallback tested.
+
+## Shared room implementation preview
+Open `office-v3/shared-room.html` after serving the repository. It builds a single 2x2 shared work area, separate meeting and lounge corners in the same room, with six types of CC0 furniture and four distinct rigged human source URLs (see ASSET-SOURCES.json). The user explicitly loads furniture and then human models. The latter are approximately 80 MB total before optimization. Browser requests omit credentials; models with external dependencies are rejected. Local GLB fallback is available. Human avatars are generic, and a sampled sit/stand pose and original clip are available; seated idle, typing, appearance and alignment remain subject to asset editing and QA. The preview links to existing workspace routes and presentation but does not replace the production office scene or access live data. The old office remains accessible. CDN binary downloads and actual WebGL rendering were not verified in the development environment.
