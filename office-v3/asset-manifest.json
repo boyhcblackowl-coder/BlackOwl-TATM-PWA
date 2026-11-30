@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "environment": {
+    "file": null,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "rotationY": 0,
+    "scale": 1
+  },
+  "characters": [
+    {
+      "id": "naboya",
+      "name": "Naboya",
+      "file": null,
+      "position": [
+        -2.55,
+        0.05,
+        -2.1
+      ],
+      "rotationY": 0,
+      "scale": 1
+    },
+    {
+      "id": "yoga",
+      "name": "Yoga",
+      "file": null,
+      "position": [
+        2.55,
+        0.05,
+        -2.1
+      ],
+      "rotationY": 0,
+      "scale": 1
+    },
+    {
+      "id": "livia",
+      "name": "Livia",
+      "file": null,
+      "position": [
+        -2.55,
+        0.05,
+        1.37
+      ],
+      "rotationY": 0,
+      "scale": 1
+    },
+    {
+      "id": "naomi",
+      "name": "Naomi",
+      "file": null,
+      "position": [
+        2.55,
+        0.05,
+        1.37
+      ],
+      "rotationY": 0,
+      "scale": 1
+    }
+  ],
+  "clips": {
+    "idle": "SeatedIdle",
+    "typing": "Typing",
+    "presenting": "Presenting"
+  },
+  "hotspots": {
+    "BO_PRESENTATION": "presentation",
+    "BO_LIBRARY": "projecthub",
+    "BO_LOUNGE": "weeklymom",
+    "BO_MONITOR_NABOYA": "planner",
+    "BO_MONITOR_YOGA": "planner",
+    "BO_MONITOR_LIVIA": "planner",
+    "BO_MONITOR_NAOMI": "planner"
+  }
+}
