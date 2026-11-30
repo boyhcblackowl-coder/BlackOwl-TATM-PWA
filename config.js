@@ -21,3 +21,65 @@ window.BO_CONFIG = Object.freeze({
     }
   }
 });
+
+
+/* Shared Google authorization. Short-lived access token only, scoped to this browser tab.
+   No refresh token, client secret, or employee data is persisted by this connector. */
+(function sharedGoogleSession(){
+ "use strict";
+ const KEY="blackowl-tatm:google-session:v1";
+ const scopes=["https://www.googleapis.com/auth/spreadsheets","https://www.googleapis.com/auth/drive.readonly","https://www.googleapis.com/auth/userinfo.email"];
+ let session=null,pending=null;
+ const valid=s=>s&&typeof s.token==="string"&&s.token.length>0&&Number.isFinite(s.expires)&&s.expires>Date.now()+45000&&s.client===window.BO_CONFIG.oauthClientId;
+ function removeStored(){try{sessionStorage.removeItem(KEY);}catch(e){}}
+ try{const stored=JSON.parse(sessionStorage.getItem(KEY)||"null");if(valid(stored))session=stored;else removeStored();}catch(e){removeStored();}
+ function updateButtons(){document.querySelectorAll("[data-bo-google-disconnect]").forEach(b=>{b.hidden=!valid(session);});}
+ function clear(){session=null;removeStored();updateButtons();}
+ function current(){if(!valid(session)){if(session)clear();return null;}return session;}
+ function connect(){
+   const active=current();if(active)return Promise.resolve(active);
+   if(pending)return pending;
+   if(!window.BO_CONFIG.oauthClientId)return Promise.reject(Error("OAuth Client ID belum dikonfigurasi."));
+   const oauth=window.google?.accounts?.oauth2;
+   if(!oauth)return Promise.reject(Error("Layanan Google masih dimuat. Coba lagi."));
+   let resolveRequest,rejectRequest;
+   const request=new Promise((resolve,reject)=>{resolveRequest=resolve;rejectRequest=reject;});
+   pending=request;
+   function fail(message){pending=null;rejectRequest(Error(message));}
+   try{
+     const client=oauth.initTokenClient({
+       client_id:window.BO_CONFIG.oauthClientId,scope:scopes.join(" "),include_granted_scopes:true,
+       callback:result=>{
+         if(result.error||!result.access_token){fail("Google OAuth: "+(result.error||"Token tidak diterima"));return;}
+         const granted=new Set(String(result.scope||"").split(/\s+/));
+         if(!granted.has(scopes[0])||!granted.has(scopes[1])||!(granted.has(scopes[2])||granted.has("email"))){
+           fail("Izinkan akses Sheets, Drive, dan email agar seluruh workspace dapat terhubung.");return;
+         }
+         const duration=Number(result.expires_in);
+         if(!Number.isFinite(duration)||duration<=45){fail("Token Google tidak valid atau telah kedaluwarsa.");return;}
+         session={token:result.access_token,expires:Date.now()+duration*1000,client:window.BO_CONFIG.oauthClientId};
+         try{sessionStorage.setItem(KEY,JSON.stringify(session));}catch(e){}
+         pending=null;updateButtons();resolveRequest(session);
+       },
+       error_callback:error=>fail("Koneksi Google tidak selesai: "+(error.type||"popup error"))
+     });
+     client.requestAccessToken({prompt:""});
+   }catch(e){fail(e.message||String(e));}
+   return request;
+ }
+ async function authorizedFetch(url,options){
+   const sent=options?.headers?.Authorization||options?.headers?.authorization||"";
+   const response=await fetch(url,options);
+   if(response.status===401&&session&&sent==="Bearer "+session.token)clear();
+   return response;
+ }
+ function attachDisconnect(button){
+   if(!button||button.parentElement?.querySelector("[data-bo-google-disconnect]"))return;
+   const b=document.createElement("button");b.type="button";b.className=button.className;
+   b.dataset.boGoogleDisconnect="1";b.textContent="Putus Google";b.title="Hapus sesi Google pada tab ini";
+   b.hidden=!current();b.addEventListener("click",()=>{clear();window.location.reload();});
+   button.insertAdjacentElement("afterend",b);
+ }
+ window.BO_GOOGLE=Object.freeze({connect,clear,fetch:authorizedFetch,attachDisconnect,get token(){return current()?.token||"";},get expires(){return current()?.expires||0;}});
+ setInterval(()=>{current();updateButtons();},15000);
+})();
