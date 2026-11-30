@@ -1,6 +1,26 @@
 {
   "license": "CC0 1.0 per source pages; furniture AI-assisted, humans generic",
   "sources": {
+    "desk": "https://files.innerscene.com/library/linea-140-walnut-writing-desk-c94a30dc/0c07832594ac95e4b373/linea-140.glb",
+    "chair": "https://files.innerscene.com/library/vector-ergonomic-office-chair-ae299d68/96317a0ba482900f79ba/vector-office-chair.glb",
+    "monitor": "https://cdn.3dassets.dev/assets/17031/v1/model.glb",
+    "sofa": "https://files.innerscene.com/library/l-shaped-sectional-sofa-with-right-chaise-warm-grey-fabric-84cc2768/85cbfa1561c69af5b110/l-shaped-sectional-sofa-right-chaise.glb",
+    "library": "https://files.innerscene.com/library/mid-century-bookcase-on-tapered-legs-de77405f/e5f225bd58ed250fd5ed/mid-century-bookcase-on-tapered-legs.glb",
+    "meeting": "https://cdn.3dassets.dev/assets/17012/v1/model.glb",
+    "naboya": "https://files.innerscene.com/library/sit-down-and-stand-up-jordan-3d-person-animated-c679779d/3e14e3844fa9a3a668e7/sit-down-and-stand-up-jordan-3d-person-animated.glb",
+    "yoga": "https://files.innerscene.com/library/sit-down-and-stand-up-sam-3d-person-animated-66ca6c29/592700e6fd79be77a0af/sit-down-and-stand-up-sam-3d-person-animated.glb",
+    "livia": "https://files.innerscene.com/library/sit-down-and-stand-up-harper-3d-person-animated-a5e90c16/ac6867a40b6a5b1dfeb7/sit-down-and-stand-up-harper-3d-person-animated.glb",
+    "naomi": "https://files.innerscene.com/library/sit-down-and-stand-up-maya-3d-person-animated-2fc646b4/f3a04ccfb680b8c9ba04/sit-down-and-stand-up-maya-3d-person-animated.glb",
+    "organizer": "https://files.innerscene.com/library/desk-caddy-desktop-organizer-28abd6a5/50e1f9e2c2173a30033d/desktop-pen-organizer.glb"
+  },
+  "limitations": [
+    "Replacement furniture sources selected; binary downloads and real WebGL render not verified by assistant",
+    "Human models still generic; custom GLB supported and saved per browser when storage permits",
+    "Typing animation plays only if the imported file includes a named typing clip"
+  ],
+  "layout": "shared 2x2",
+  "loading": "Custom cached asset, new source cached asset, optional same-origin model, new source CDN, legacy fallback. Custom models saved only on device.",
+  "legacySources": {
     "desk": "https://cdn.3dassets.dev/assets/16968/v1/model.glb",
     "chair": "https://cdn.3dassets.dev/assets/16979/v1/model.glb",
     "monitor": "https://cdn.3dassets.dev/assets/17031/v1/model.glb",
@@ -11,12 +31,5 @@
     "yoga": "https://files.innerscene.com/library/sit-down-and-stand-up-sam-3d-person-animated-66ca6c29/592700e6fd79be77a0af/sit-down-and-stand-up-sam-3d-person-animated.glb",
     "livia": "https://files.innerscene.com/library/sit-down-and-stand-up-harper-3d-person-animated-a5e90c16/ac6867a40b6a5b1dfeb7/sit-down-and-stand-up-harper-3d-person-animated.glb",
     "naomi": "https://files.innerscene.com/library/sit-down-and-stand-up-maya-3d-person-animated-2fc646b4/f3a04ccfb680b8c9ba04/sit-down-and-stand-up-maya-3d-person-animated.glb"
-  },
-  "limitations": [
-    "Binary files not downloaded to repository or optimized; actual browser render unverified",
-    "No typing clip",
-    "Generic human models; alignment requires browser validation"
-  ],
-  "layout": "shared 2x2",
-  "loading": "Browser cache of validated public GLB, then optional same-origin asset, then source CDN; local file override supported."
+  }
 }
