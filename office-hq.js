@@ -232,11 +232,18 @@ function runOffice(T,host,people,onDispose,logoImage){
    if(disposed||!presentation.open||generation!==reportGeneration)return;
    if(auth.token!==token)throw Error("Sesi Google berubah. Hubungkan kembali.");
    if(html.length>2*1024*1024||!html.trimStart().startsWith("<!doctype html>")||!html.includes("TA &amp; TM Rewind 2026"))throw Error("File presentasi bukan HTML yang diharapkan.");
-   const {buildEditorialReport}=await import(new URL("./action-plan-renderer.js?v=26",document.baseURI).href);
-   const styledReport=buildEditorialReport(html);
+   const {buildBlackGoldReport,validateSnapshots}=await import(new URL("./action-plan-renderer.js?v=27",document.baseURI).href);
+   let snapshots={version:1,items:[]},snapshotReady=false;
+   try{
+    const sr=await auth.fetch("https://www.googleapis.com/drive/v3/files/1LgUdlSQDDvDgHpApsjzxw5cEJrA7ci2E4gXZWnfxhiQ/export?mimeType=text%2Fplain",{headers:{Authorization:"Bearer "+token},cache:"no-store",signal:controller.signal});
+    if(!sr.ok)throw Error("Snapshot HTTP "+sr.status);
+    const raw=await sr.text();if(raw.length>200000)throw Error("Snapshot terlalu besar.");
+    const parsed=JSON.parse(raw.trim());validateSnapshots(parsed);snapshots=parsed;snapshotReady=true;
+   }catch(e){if(controller.signal.aborted)throw e;}
+   const styledReport=buildBlackGoldReport(html,snapshots);
    if(disposed||!presentation.open||generation!==reportGeneration)return;
    if(auth.token!==token)throw Error("Sesi Google berubah. Hubungkan kembali.");
-   reportToken=token;reportFrame.srcdoc=styledReport;reportFrame.hidden=false;reportStatus.textContent="Interactive report · Data snapshot dari Action Plan PDF · Akses Google Drive";
+   reportToken=token;reportFrame.srcdoc=styledReport;reportFrame.hidden=false;reportStatus.textContent=snapshotReady?"Interactive review · Snapshot program · Akses Google Drive":"Interactive review · Snapshot belum dapat diakses · Akses Google Drive";
   }catch(e){if(disposed||!presentation.open||generation!==reportGeneration)return;reportStatus.textContent=e.message||String(e);reportRetry.hidden=false;}
   finally{if(generation===reportGeneration)reportAbort=null;}
  }
