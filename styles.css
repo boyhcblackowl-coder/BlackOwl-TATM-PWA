@@ -507,3 +507,47 @@ html,body{background:var(--cream);color:var(--text)}
  .bottom-nav button.active,.bottom-nav .nav-link.active{color:#efcf92;background:#342d22}
  .project-card,.module-card{padding:18px}
 }
+
+/* Unified Workspace dark theme — match the existing Office HQ shell.
+   Native UI only; external iframe documents retain their own theme. */
+:root{
+ --workspace-bg:#201e1a;--workspace-header:#25211b;--workspace-panel:#2c2821;
+ --workspace-border:#524738;--workspace-fg:#f0e8da;--workspace-muted:#c7baa5;
+ --cream:var(--workspace-bg);--white:var(--workspace-panel);--text:var(--workspace-fg);
+ --muted:var(--workspace-muted);--line:var(--workspace-border);
+ --gold2:#d6b47b;--shadow:0 3px 12px #0002;
+}
+html,body{background:var(--workspace-bg);color:var(--workspace-fg);color-scheme:dark}
+.app,.main-layout,#content{background:var(--workspace-bg);color:var(--workspace-fg)}
+.topbar{background:var(--workspace-header);border-color:#514637;color:var(--workspace-fg)}
+.breadcrumb{color:#d7c4a3}
+.desktop-footer{background:var(--workspace-bg);border-color:var(--workspace-border);color:var(--workspace-muted)}
+.section-cap,.project-meta,.mod-foot{color:#d6b47b}
+.page-heading,.block-title{border-color:var(--workspace-border)}
+.page-title,.block-title h2{color:#f3e7d0}
+.page-copy,.block-title p{color:var(--workspace-muted)}
+.live-indicator,.tag,.project-type{background:#342d22;color:#e7ca91;border:1px solid #655439}
+.project-card,.module-card,.launch-card,.embed-card,.live-overview{background:var(--workspace-panel);color:var(--workspace-fg);border-color:var(--workspace-border)}
+.project-card,.module-card{border-top-color:#b89a65}
+.project-card:hover,.module-card:hover{border-color:#c5a268}
+.project-card h3,.module-card h3,.launch-card h2,.live-top h2{color:#f3e7d0}
+.project-card p,.module-card p,.launch-card p,.live-top p,.launch-meta,.embed-note,.live-caption,.empty-card,#filterCount{color:var(--workspace-muted)}
+.project-icon,.mod-icon,.launch-icon{background:#3a3124;color:#e7ca91}
+.button.light,.button.flat,.copy-btn{background:#393125;border-color:#655439;color:#f0e0c4}
+.button.light:hover,.button.flat:hover,.copy-btn:hover{background:#4b3d29;border-color:#c5a268}
+.search-wrap,#categoryFilter{background:#28241e;border-color:#655439;color:var(--workspace-fg)}
+.search-wrap input{color:var(--workspace-fg)}
+.search-wrap input::placeholder{color:var(--workspace-muted)}
+#categoryFilter option{background:#28241e;color:var(--workspace-fg)}
+.info-band{background:#30291e;border-color:#655439;color:#e3d3b4}
+.empty-card{border-color:#655439}
+.live-tab{background:#302b23;border-color:#655439;color:#d9ccb6}
+.live-tab.active{background:#c5a268;border-color:#c5a268;color:#211a10}
+.live-pill{background:#183328;border-color:#42644f;color:#a4dbb5}
+.embed-shell,.live-frame-scroll{background:var(--workspace-bg)}
+@media(max-width:850px){
+ .topbar{background:var(--workspace-header);color:var(--workspace-fg);border-color:var(--workspace-border)}
+ .bottom-nav{background:#191815;border-color:var(--workspace-border)}
+ .bottom-item{color:var(--workspace-muted)}
+ .bottom-item.active{background:#342d22;color:#efcf92}
+}
