@@ -517,7 +517,7 @@ html,body{background:var(--cream);color:var(--text)}
  --muted:var(--workspace-muted);--line:var(--workspace-border);
  --gold2:#d6b47b;--shadow:0 3px 12px #0002;
 }
-html,body{background:var(--workspace-bg);color:var(--workspace-fg);color-scheme:dark}
+html,body{background:var(--workspace-bg);color:var(--workspace-fg);color-scheme:normal}
 .app,.main-layout,#content{background:var(--workspace-bg);color:var(--workspace-fg)}
 .topbar{background:var(--workspace-header);border-color:#514637;color:var(--workspace-fg)}
 .breadcrumb{color:#d7c4a3}
@@ -550,4 +550,11 @@ html,body{background:var(--workspace-bg);color:var(--workspace-fg);color-scheme:
  .bottom-nav{background:#191815;border-color:var(--workspace-border)}
  .bottom-item{color:var(--workspace-muted)}
  .bottom-item.active{background:#342d22;color:#efcf92}
+}
+
+/* Preserve report-native contrast; do not propagate Workspace dark preference to Looker. */
+#categoryFilter,.search-wrap input,.planner-form-grid input,.planner-form-grid select,.planner-form-grid textarea,.planner-notepad textarea{color-scheme:dark}
+#lookerFrame,#liveReportFrame,.bo-overview.looker-mode .bo-overview-iframe-viewport iframe{
+ color-scheme:only light;
+ background-color:#fff;
 }
